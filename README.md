@@ -1,23 +1,27 @@
-# iced_wgpu 0.14.0 transparency backport
+# Iced 0.14 window transparency fix
 
-This standalone copy of [iced_wgpu 0.14.0](https://crates.io/crates/iced_wgpu/0.14.0)
-uses the published manifest so other Iced dependencies still come from crates.io.
-The upstream source revision is [3997291](https://github.com/iced-rs/iced/tree/3997291f318a8bc06fa522f5579836fb3feb94df/wgpu).
-The original MIT license is included.
+On some GPUs, transparent Iced windows can have visibly stepped shadows or
+rounded edges. This repo backports the upstream
+[surface format fix](https://github.com/iced-rs/iced/pull/3523) to
+[`iced_wgpu` 0.14.0](https://crates.io/crates/iced_wgpu/0.14.0), so you can keep
+using the rest of Iced from crates.io.
 
-The only renderer change is the surface format filter from
-[iced-rs/iced#3523](https://github.com/iced-rs/iced/pull/3523). It avoids
-two-bit alpha on transparent windows when a suitable format is available.
+The issue comes from formats like `Rgb10a2Unorm`, which give the window just four
+levels of opacity. The patch skips those formats when a suitable alternative is
+available.
 
-## Use in a workspace
+## Use it in your app
 
-Put this in the root Cargo.toml, replacing both placeholders with the Git URL
-and full commit hash. Each independent workspace needs its own override.
+Add this to your workspace root’s `Cargo.toml`. If you already have a
+`[patch.crates-io]` section, add the `iced_wgpu` line there.
 
 ```toml
 [patch.crates-io]
-iced_wgpu = { git = "https://github.com/OWNER/REPOSITORY.git", rev = "COMMIT_HASH" }
+iced_wgpu = { git = "https://github.com/CrashedProgram/iced_igpu_fix.git", rev = "db3f8c6b0d363ab7e58213444146ebd59a616749" }
 ```
 
-Check the resolved source with `cargo tree -i iced_wgpu` and commit the updated
-workspace lockfile. Remove the override when a compatible release includes the fix.
+Run `cargo tree -i iced_wgpu` and check that it shows this repo as the source for
+`iced_wgpu`. If your app tracks `Cargo.lock`, commit the updated lockfile too.
+
+Once you upgrade to an Iced release that includes the fix, you can drop the
+override.
