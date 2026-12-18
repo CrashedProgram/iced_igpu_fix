@@ -1,20 +1,23 @@
-# `iced_wgpu`
-[![Documentation](https://docs.rs/iced_wgpu/badge.svg)][documentation]
-[![Crates.io](https://img.shields.io/crates/v/iced_wgpu.svg)](https://crates.io/crates/iced_wgpu)
-[![License](https://img.shields.io/crates/l/iced_wgpu.svg)](https://github.com/iced-rs/iced/blob/master/LICENSE)
-[![Discord Server](https://img.shields.io/discord/628993209984614400?label=&labelColor=6A7EC2&logo=discord&logoColor=ffffff&color=7389D8)](https://discord.gg/3xZJ65GAhd)
+# iced_wgpu 0.14.0 transparency backport
 
-`iced_wgpu` is a [`wgpu`] renderer for [`iced_runtime`]. For now, it is the default renderer of Iced on [native platforms].
+This standalone copy of [iced_wgpu 0.14.0](https://crates.io/crates/iced_wgpu/0.14.0)
+uses the published manifest so other Iced dependencies still come from crates.io.
+The upstream source revision is [3997291](https://github.com/iced-rs/iced/tree/3997291f318a8bc06fa522f5579836fb3feb94df/wgpu).
+The original MIT license is included.
 
-[`wgpu`] supports most modern graphics backends: Vulkan, Metal, DX12, OpenGL, and WebGPU.
+The only renderer change is the surface format filter from
+[iced-rs/iced#3523](https://github.com/iced-rs/iced/pull/3523). It avoids
+two-bit alpha on transparent windows when a suitable format is available.
 
-<p align="center">
-  <img alt="The native target" src="../docs/graphs/native.png" width="80%">
-</p>
+## Use in a workspace
 
-[documentation]: https://docs.rs/iced_wgpu
-[`iced_runtime`]: ../runtime
-[`wgpu`]: https://github.com/gfx-rs/wgpu
-[native platforms]: https://github.com/gfx-rs/wgpu#supported-platforms
-[WebGPU API]: https://gpuweb.github.io/gpuweb/
-[`wgpu_glyph`]: https://github.com/hecrj/wgpu_glyph
+Put this in the root Cargo.toml, replacing both placeholders with the Git URL
+and full commit hash. Each independent workspace needs its own override.
+
+```toml
+[patch.crates-io]
+iced_wgpu = { git = "https://github.com/OWNER/REPOSITORY.git", rev = "COMMIT_HASH" }
+```
+
+Check the resolved source with `cargo tree -i iced_wgpu` and commit the updated
+workspace lockfile. Remove the override when a compatible release includes the fix.
